@@ -67,6 +67,7 @@
 
     const next = selected;
     const incoming = slides[next];
+    if (!incoming.hasAttribute('src')) incoming.src = incoming.dataset.src;
     try {
       await incoming.decode();
     } catch {
