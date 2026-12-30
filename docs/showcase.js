@@ -31,7 +31,10 @@
   function updatePlayback() {
     clearTimeout(timer);
     if (canPlayVideo()) {
-      if (!video.hasAttribute('src')) video.src = video.dataset.src;
+      if (!video.hasAttribute('src')) {
+        video.poster = video.dataset.poster;
+        video.src = video.dataset.src;
+      }
       video.play().catch(hideVideo);
     } else {
       video.pause();
@@ -102,8 +105,8 @@
   reducedMotion.addEventListener('change', event => setPaused(event.matches));
   document.addEventListener('visibilitychange', updatePlayback);
   const originalShowPage = window.showPage;
-  window.showPage = function (id) {
-    originalShowPage(id);
+  window.showPage = function (...args) {
+    originalShowPage(...args);
     updatePlayback();
   };
 

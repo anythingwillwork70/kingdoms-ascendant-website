@@ -33,12 +33,6 @@
   const characters = nav.querySelector('.character-navigation');
   const charactersToggle = characters.querySelector('.nav-dropdown-toggle');
   const compact = matchMedia('(max-width: 1024px)');
-  const characterSections = {
-    'dd-classes': 'classes-heading',
-    'dd-races': 'races-section',
-    'dd-factions': 'factions-section',
-  };
-
   function isExpanded(button) {
     return button.getAttribute('aria-expanded') === 'true';
   }
@@ -52,37 +46,13 @@
     setExpanded(menu, false);
   }
 
-  function focusDestination(element) {
-    element.tabIndex = -1;
-    element.focus({preventScroll: true});
-  }
-
   menu.addEventListener('click', () => {
     if (isExpanded(menu)) closeMenu();
     else setExpanded(menu, true);
   });
 
   charactersToggle.addEventListener('click', () => setExpanded(charactersToggle, !isExpanded(charactersToggle)));
-  characters.querySelectorAll('.nav-dropdown-item').forEach(item => {
-    item.addEventListener('click', () => {
-      closeMenu();
-      characters.querySelectorAll('.nav-dropdown-item').forEach(choice => {
-        choice.classList.toggle('active', choice === item);
-        choice.removeAttribute('aria-current');
-      });
-      item.setAttribute('aria-current', item.id === 'dd-classes' ? 'page' : 'location');
-      focusDestination(document.getElementById(characterSections[item.id]));
-    });
-  });
-
-  nav.querySelectorAll('[data-nav-page]').forEach(item => {
-    item.addEventListener('click', () => {
-      if (!compact.matches) return;
-      closeMenu();
-      const page = document.getElementById('page-' + item.dataset.navPage);
-      focusDestination(page.querySelector('h1, h2, .hero-title') ?? page);
-    });
-  });
+  nav.querySelectorAll('.nav-links a').forEach(link => link.addEventListener('click', closeMenu));
 
   document.addEventListener('click', event => {
     if (!characters.contains(event.target)) setExpanded(charactersToggle, false);
