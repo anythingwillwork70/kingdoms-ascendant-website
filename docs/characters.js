@@ -30,45 +30,24 @@
 (() => {
   const nav = document.querySelector('.primary-nav');
   const menu = nav.querySelector('.nav-menu-toggle');
-  const characters = nav.querySelector('.character-navigation');
-  const charactersToggle = characters.querySelector('.nav-dropdown-toggle');
+  const toggles = Array.from(nav.querySelectorAll('.ka-mega-toggle'));
   const compact = matchMedia('(max-width: 1024px)');
-  function isExpanded(button) {
-    return button.getAttribute('aria-expanded') === 'true';
-  }
-
-  function setExpanded(button, expanded) {
-    button.setAttribute('aria-expanded', String(expanded));
-  }
-
-  function closeMenu() {
-    setExpanded(charactersToggle, false);
-    setExpanded(menu, false);
-  }
-
-  menu.addEventListener('click', () => {
-    if (isExpanded(menu)) closeMenu();
-    else setExpanded(menu, true);
-  });
-
-  charactersToggle.addEventListener('click', () => setExpanded(charactersToggle, !isExpanded(charactersToggle)));
+  const expanded = button => button.getAttribute('aria-expanded') === 'true';
+  const set = (button, open) => button.setAttribute('aria-expanded', String(open));
+  const closeGroups = except => toggles.forEach(button => { if (button !== except) set(button, false); });
+  function closeMenu() { closeGroups(); set(menu, false); }
+  menu.addEventListener('click', () => expanded(menu) ? closeMenu() : set(menu, true));
+  toggles.forEach(button => button.addEventListener('click', () => {
+    const open = !expanded(button);
+    closeGroups(button); set(button, open);
+  }));
   nav.querySelectorAll('.nav-links a').forEach(link => link.addEventListener('click', closeMenu));
-
-  document.addEventListener('click', event => {
-    if (!characters.contains(event.target)) setExpanded(charactersToggle, false);
-    if (!nav.contains(event.target)) closeMenu();
-  });
-
+  document.addEventListener('click', event => { if (!nav.contains(event.target)) closeMenu(); });
   nav.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-    if (characters.contains(event.target) && isExpanded(charactersToggle)) {
-      setExpanded(charactersToggle, false);
-      charactersToggle.focus();
-    } else if (isExpanded(menu)) {
-      closeMenu();
-      menu.focus();
-    }
+    const button = toggles.find(t => expanded(t));
+    if (button) { set(button, false); button.focus(); event.preventDefault(); }
+    else if (expanded(menu)) { closeMenu(); menu.focus(); event.preventDefault(); }
   });
-
   compact.addEventListener('change', closeMenu);
 })();

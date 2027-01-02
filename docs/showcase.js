@@ -13,15 +13,15 @@
   let current = 0;
   let timer;
   let paused = reducedMotion.matches;
-  let videoFailed = false;
+  const failedVideos = new Set();
+  let activeVideoSource = '';
 
   function canRotate() {
     return !paused && !document.hidden && home.classList.contains('active');
   }
 
-  function canPlayVideo() {
-    return Boolean(video.dataset.src) && !videoFailed && current === 0 && canRotate();
-  }
+  function clipForCurrent() { return slides[current].dataset.videoSrc || (current === 0 ? video.dataset.src : '') || ''; }
+  function canPlayVideo() { const source = clipForCurrent(); return Boolean(source) && !failedVideos.has(source) && canRotate(); }
 
   function hideVideo() {
     video.classList.remove('is-playing');
@@ -31,9 +31,12 @@
   function updatePlayback() {
     clearTimeout(timer);
     if (canPlayVideo()) {
-      if (!video.hasAttribute('src')) {
-        video.poster = video.dataset.poster;
-        video.src = video.dataset.src;
+      const source = clipForCurrent();
+      if (source !== activeVideoSource) {
+        video.pause(); hideVideo();
+        activeVideoSource = source;
+        video.poster = slides[current].src || video.dataset.poster;
+        video.src = source;
       }
       video.play().catch(hideVideo);
     } else {
@@ -57,7 +60,7 @@
   video.addEventListener('pause', hideVideo);
   video.addEventListener('waiting', hideVideo);
   video.addEventListener('error', () => {
-    videoFailed = true;
+    if (activeVideoSource) failedVideos.add(activeVideoSource);
     hideVideo();
   });
 
