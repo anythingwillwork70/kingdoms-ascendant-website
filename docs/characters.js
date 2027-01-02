@@ -72,7 +72,7 @@
   });
   nav.querySelectorAll('.nav-links a').forEach(link => link.addEventListener('click', closeMenu));
   document.addEventListener('click', event => { if (!nav.contains(event.target)) closeMenu(); });
-  nav.addEventListener('keydown', event => {
+  document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     cancelLeave();
     const button = toggles.find(t => expanded(t));
